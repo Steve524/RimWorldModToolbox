@@ -14,18 +14,18 @@ review_rounds: 3   # base budget; tasks touching saves, MP or data loss get +2
 
 roles:
   # Core: always on. (Producer is the main thread, so it has no line.)
-  librarian:     { provider: inherit, model: inherit, effort: inherit, instances: 1 }
-  builder:       { provider: inherit, model: inherit, effort: inherit, instances: 1 }
-  reviewer:      { provider: inherit, model: inherit, effort: inherit, instances: 1 }
-  qa:            { provider: inherit, model: inherit, effort: inherit, instances: 1 }   # locked to 1
+  librarian: { provider: "claudeAgent", model: "claude-sonnet-5-5", effort: "medium", instances: 1 }
+  builder: { provider: "claudeAgent", model: "claude-opus-5-5", effort: "medium", instances: 3 }
+  reviewer: { provider: "antigravity", model: "gemini-4-neon", effort: "medium", instances: 1 }
+  qa: { provider: "codex", model: "gpt-6.1-sol", effort: "high", instances: 1 }
 
   # Specialists: pulled in automatically when a trigger in WORKFLOW.md fires.
-  systems-balance: { provider: inherit, model: inherit, effort: inherit, instances: 1 }
-  content-quest:   { provider: inherit, model: inherit, effort: inherit, instances: 1 }
-  writer:        { provider: inherit, model: inherit, effort: inherit, instances: 1 }
-  ui-ux:         { provider: inherit, model: inherit, effort: inherit, instances: 1 }
-  art:           { provider: inherit, model: inherit, effort: inherit, instances: 1 }
-  sound:         { provider: inherit, model: inherit, effort: inherit, instances: 1 }
-  compat-save:   { provider: inherit, model: inherit, effort: inherit, instances: 1 }
-  framework-api: { provider: inherit, model: inherit, effort: inherit, instances: 1 }
-  mp-sync:       { provider: inherit, model: inherit, effort: inherit, instances: 1 }
+  systems-balance: { provider: "claudeAgent", model: "claude-opus-5-5", effort: "medium", instances: 1 }
+  content-quest: { provider: "codex", model: "gpt-6.2-sol", effort: "high", instances: 1 }
+  writer: { provider: "muse", model: "muse-wonder-full-1.0", effort: "high", instances: 1 }
+  ui-ux: { provider: "claudeAgent", model: "claude-opus-5-5", effort: "medium", instances: 1 }
+  art: { provider: "codex", model: "gpt-6.1-sol", effort: "high", instances: 3 }
+  sound: { provider: "claudeAgent", model: "claude-sonnet-5-5", effort: "medium", instances: 1 }
+  compat-save: { provider: "claudeAgent", model: "claude-opus-5-5", effort: "medium", instances: 1 }
+  framework-api: { provider: "antigravity", model: "gemini-4-neon", effort: "medium", instances: 1 }
+  mp-sync: { provider: "claudeAgent", model: "claude-opus-5-5", effort: "medium", instances: 1 }

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Snapshot, hash, check, or Forge-flatten a RimWorld mod folder for rimworld-team runs.
-  Skips build output (.git, obj, bin, .vs) and the harness kit (.claude, .agents, .codex, .cursor, .muse,
+  Skips build output (.git, obj, bin, .vs), docs/ (dev-only) and the harness kit (.claude, .agents, .codex, .cursor, .muse,
   root .mcp.json and opencode.json), so -Copy also gives a clean copy for Workshop upload.
   Never writes inside the Mods folder.
 
@@ -21,7 +21,7 @@ param(
   [string]$Version
 )
 $ErrorActionPreference = 'Stop'
-$Skip = @('.git', 'obj', 'bin', '.vs', '.claude', '.agents', '.codex', '.cursor', '.muse')  # build output + harness kit
+$Skip = @('.git', 'obj', 'bin', '.vs', '.claude', '.agents', '.codex', '.cursor', '.muse', 'docs')  # build output + harness kit + dev docs (research, plans)
 $SkipRootFiles = @('.mcp.json', 'opencode.json')  # kit files at the mod root
 # The Mods folder comes from kit.py's local.json. As a fallback, any path inside a ...\RimWorld\Mods folder is refused too.
 $LocalJson = Join-Path (Split-Path $PSScriptRoot -Parent) 'local.json'
