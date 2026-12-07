@@ -13,6 +13,18 @@ Windows only for now: the snapshot script is PowerShell, and the paths assume a 
 | .NET SDK | Only to build C# mods (`dotnet build`) | dotnet.microsoft.com |
 | At least one AI harness | Runs the team | [T3 Code](https://github.com/pingdotgg/t3code) (recommended: it can run each role on a different provider), Claude Code, Codex, OpenCode, Antigravity, Cursor, Muse Code |
 
+## Tool sources
+
+The toolbox uses forks of three tools. They are drop-in replacements: same exe names, MCP tool names, config files and mod packageId. They differ in speed and token cost.
+
+| Tool | Source used | Upstream |
+|---|---|---|
+| DecompilerServer | [Steve524/DecompilerServer](https://github.com/Steve524/DecompilerServer) | [pardeike/DecompilerServer](https://github.com/pardeike/DecompilerServer) |
+| GABS | [Steve524/GABS](https://github.com/Steve524/GABS) | [pardeike/GABS](https://github.com/pardeike/GABS) |
+| RimBridgeServer | [Steve524/RimBridgeServer](https://github.com/Steve524/RimBridgeServer) | [pardeike/RimBridgeServer](https://github.com/pardeike/RimBridgeServer) |
+
+To switch back, install the upstream release into the same folder instead. Nothing else changes.
+
 ## Steps
 
 ### 1. Clone this repo
@@ -36,11 +48,11 @@ It also ships the `rimworld-forge` skill that `kit.py` installs.
 
 ### 3. DecompilerServer (read the game's C#)
 
-Download the latest `win-x64` zip from https://github.com/pardeike/DecompilerServer/releases and extract it to `mcp\DecompilerServer\`, so that `mcp\DecompilerServer\DecompilerServer.exe` exists.
+Download the latest `win-x64` zip from https://github.com/Steve524/DecompilerServer/releases and extract it to `mcp\DecompilerServer\`, so that `mcp\DecompilerServer\DecompilerServer.exe` exists.
 
 ### 4. GABS (drive the live game)
 
-Download the latest `windows-amd64` zip from https://github.com/pardeike/GABS/releases and extract it to `mcp\GABS\`, so that `mcp\GABS\gabs.exe` exists.
+Download the latest `windows-amd64` zip from https://github.com/Steve524/GABS/releases and extract it to `mcp\GABS\`, so that `mcp\GABS\gabs.exe` exists.
 
 Then tell GABS about RimWorld (use your own RimWorld path; `--doctor` checks it exists). Either run `mcp\GABS\gabs.exe games add rimworld` and follow the prompts, or put this in `%USERPROFILE%\.gabs\config.json` (fix the path to your install):
 
@@ -63,7 +75,7 @@ Then tell GABS about RimWorld (use your own RimWorld path; `--doctor` checks it 
 
 ### 5. RimBridgeServer (the in-game half of GABS)
 
-Download the latest release from https://github.com/pardeike/RimBridgeServer/releases and extract it to `<RimWorld>\Mods\RimBridgeServer\`. Enable it in the game's mod list, together with **Harmony**: subscribe on the Steam Workshop, or extract the latest release from https://github.com/pardeike/HarmonyRimWorld/releases into `Mods\Harmony`. GABS can't talk to the game without both.
+Download the latest release from https://github.com/Steve524/RimBridgeServer/releases and extract it to `<RimWorld>\Mods\`, so that `Mods\RimBridgeServer\About\About.xml` exists. Don't also subscribe to RimBridgeServer on the Workshop: it has the same packageId and would clash. Enable it in the game's mod list, together with **Harmony**: subscribe on the Steam Workshop, or extract the latest release from https://github.com/pardeike/HarmonyRimWorld/releases into `Mods\Harmony`. GABS can't talk to the game without both.
 
 ### 6. Check
 
@@ -104,4 +116,4 @@ Open a mod folder (for example `<RimWorld>\Mods\MyMod`) as the project in your h
 
 - Pull this repo, then `python kit.py --refresh` (updates every mod that has the kit).
 - RimWorldForge: `git -C mcp\RimWorldForge pull`, reinstall with pip, then `kit.py --refresh` (its skill may have changed).
-- DecompilerServer, GABS, RimBridgeServer: replace the folders with the new release.
+- DecompilerServer, GABS, RimBridgeServer: replace the folders with the new release from the sources in [Tool sources](#tool-sources).
