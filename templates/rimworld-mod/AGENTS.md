@@ -31,8 +31,8 @@ Words that mean something specific in this mod. Use them back to me.
 ## Layout
 
 - `About/About.xml`: name, packageId, supported versions, dependencies.
-- `<1.6/Defs/>`: `<what Defs live here>`
-- `<Source/>`: `<C# project, if any. Build output goes to 1.6/Assemblies/>`
+- `<1.7/Defs/>`: `<what Defs live here>`
+- `<Source/>`: `<C# project, if any. Build output goes to 1.7/Assemblies/>`
 
 ## Team
 

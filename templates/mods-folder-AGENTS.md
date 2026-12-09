@@ -5,7 +5,7 @@ Optional. Copy this file to your RimWorld Mods folder as AGENTS.md (a plain file
 Every agent working on any of your mods reads it. /rimworld-team uses the core-mods table for compatibility checks.
 -->
 
-**Target game version: 1.6** (`rw_doctor` reports what is actually installed; build and test against that.)
+**Target game version: 1.7** (`rw_doctor` reports what is actually installed; build and test against that.)
 
 ## Core mods
 

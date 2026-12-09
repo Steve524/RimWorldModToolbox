@@ -25,9 +25,9 @@ needs: [rimworldforge, decompiler]
      1. `rwforge project-new <Name> --package-id <id> --workspace <your folder>\cs`
      2. `rwforge csharp-scaffold <your folder>\cs --game GAME`
      3. Copy the `project` folder it returns into `Source/`.
-   - Set `OutputPath` to the load folder for this version, e.g. `1.6/Assemblies` (check `LoadFolders.xml`).
-   - Target framework: copy it from a working mod built for this version, e.g. Harmony or VEF's own folder for it. 1.6 uses `net472`. 1.7 (the Waylith engine) differs, so never assume.
-   - Build with `dotnet build`. The game must be closed.
+   - Set `OutputPath` to the load folder for this version, e.g. `1.7/Assemblies` (check `LoadFolders.xml`).
+   - Target framework: 1.7 (the Waylith engine) uses `net10.0` and references the DLLs in the game root (there is no `RimWorldWin64_Data\Managed`). 1.6 used `net472`.
+   - Build with `dotnet build` (the .NET 10 SDK is `C:\Users\Steven\.dotnet\dotnet.exe`). The game must be closed.
 5. Validate only your own work, since other lanes are still editing. Copy `About\` and your lane's XML into `<your folder>\forge-r<n>\source\`, keeping the split into `Defs\`, `Patches\` and `Textures\`. Then `rw_validate` it with the index. Fix every error and every warning that matters. The Producer validates the whole mod afterwards.
    - A `def.duplicate` between two *different* Def types (e.g. `BiomeDef` and `FeatureDef`) is a Forge false positive. defNames only need to be unique within one type.
 6. Done when the lane compiles, validation shows no real errors, and you have written QA test steps for your change.

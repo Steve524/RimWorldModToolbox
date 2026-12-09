@@ -42,7 +42,8 @@ MANIFEST = ".agents/rimworld-kit.json"
 FORGE_ROOT = TOOLBOX / "mcp" / "RimWorldForge"
 KIT_DIRS = [".claude/", ".agents/", ".codex/", ".cursor/", ".muse/", ".mcp.json", "opencode.json"]
 # Frameworks, not the user's own mods: updates replace these folders wholesale.
-FRAMEWORKS = {"harmony", "hugslib", "rimbridgeserver", "xmlextensions", "vanillaexpandedframework"}
+FRAMEWORKS = {"harmony", "hugslib", "rimbridgeserver", "xmlextensions", "vanillaexpandedframework",
+              "humanoidalienraces", "bigandsmallframework", "biomesframework", "combatextended"}
 # Note: a file dropped from kit_files() stays in mods that already have it. Move it to backups by hand.
 MODS: Path = Path()  # set by load_paths()
 PATHS: dict[str, str] = {}
