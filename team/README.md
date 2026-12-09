@@ -27,8 +27,8 @@ More: [../docs/how-it-works.md](../docs/how-it-works.md).
 
 ## Known issues
 
-1. RimWorld 1.7 (Waylith engine) is on Steam's `unstable` branch. Roles trust `rw_doctor` for the installed version. On 1.7, in-game QA needs a RimBridgeServer 1.7 build.
-2. RimWorldForge and its skill default to 1.6. Set versions explicitly.
+1. RimWorld 1.7 (Waylith engine) is the stable release. Roles trust `rw_doctor` for the installed build.
+2. Parts of RimWorldForge still default to 1.6 (`project-new`, blueprints). Set the version to 1.7 explicitly.
 3. Cursor's project MCP file is written but untested.
 4. Runtime Multiplayer tests need the RimBridgeServer MP companion and a second GABS profile. Without them, MP checks are static.
 5. A Workshop upload ships the whole mod folder, kit included. Publish from a clean copy (`snapshot.ps1 -Copy`).

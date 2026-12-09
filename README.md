@@ -58,7 +58,7 @@ Pick models per role in [`team/roster.yaml`](team/roster.yaml). It defaults to y
 
 ## Requirements and limits
 
-- Windows, Steam RimWorld 1.6. RimWorld 1.7 (the Waylith engine, on Steam's `unstable` branch) should work through `rw_doctor`, but RimBridgeServer needs a 1.7 build before in-game QA works there.
+- Windows, Steam RimWorld 1.7 (stable, Waylith engine). `rw_doctor` reports the installed build. RimBridgeServer 2.8.1+ supports 1.7, so in-game QA works.
 - Python 3.11+, Git, .NET 10 runtime, and .NET SDK for C# mods.
 - Multiplayer is checked statically. Runtime MP tests need extra setup ([docs/rimworld-findings.md](docs/rimworld-findings.md)).
 - Publishing: a Workshop upload ships the whole folder, so publish from a clean copy (`powershell -NoProfile -ExecutionPolicy Bypass -File team\snapshot.ps1 -Mod <mod> -Copy <folder>`).

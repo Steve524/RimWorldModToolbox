@@ -4,7 +4,7 @@
   <author>Your Name</author>
   <packageId>yourname.modname</packageId>
   <supportedVersions>
-    <li>1.6</li>
+    <li>1.7</li>
   </supportedVersions>
   <description>What this mod does.</description>
   <!-- Add each framework this mod uses, e.g. Harmony:
