@@ -309,14 +309,20 @@ def doctor() -> int:
     line((TOOLBOX / "mcp" / "GABS" / "gabs.exe").is_file(), "GABS in mcp\\GABS", "See docs\\install.md, GABS.")
     gcfg = Path.home() / ".gabs" / "config.json"
     try:
-        game = json.loads(gcfg.read_text(encoding="utf-8")).get("games", {}).get("rimworld") if gcfg.is_file() else None
+        raw = json.loads(gcfg.read_text(encoding="utf-8")) if gcfg.is_file() else None
+        games = raw.get("games") if isinstance(raw, dict) else None
+        game = games.get("rimworld") if isinstance(games, dict) else None
+        if not isinstance(game, dict):
+            game = None
         bad_json = False
     except ValueError:
         game, bad_json = None, True
     line(bool(game), "GABS has a 'rimworld' game in ~/.gabs/config.json",
          "~/.gabs/config.json is not valid JSON (write paths with \\\\)." if bad_json else "See docs\\install.md, GABS.")
     if game and game.get("launchMode") == "DirectPath":
-        line(Path(game.get("target", "")).is_file(), f"GABS launch target exists: {game.get('target', '-')}",
+        target_val = game.get("target")
+        target_ok = isinstance(target_val, str) and bool(target_val) and Path(target_val).is_file()
+        line(target_ok, f"GABS launch target exists: {target_val or '-'}",
              "Fix 'target' in ~/.gabs/config.json, or run: gabs games doctor rimworld")
     mods_ids = set()
     for d in MODS.iterdir() if MODS.is_dir() else []:

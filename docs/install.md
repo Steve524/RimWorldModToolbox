@@ -1,6 +1,6 @@
 # Install
 
-Windows only for now: the snapshot script is PowerShell, and the paths assume a Windows Steam install.
+Windows only for now: the paths and harness trust entries assume a Windows Steam install.
 
 ## What you need
 
@@ -15,10 +15,11 @@ Windows only for now: the snapshot script is PowerShell, and the paths assume a 
 
 ## Tool sources
 
-The toolbox uses forks of three tools. They are drop-in replacements: same exe names, MCP tool names, config files and mod packageId. They differ in speed and token cost.
+The toolbox uses forks of four tools. They are drop-in replacements: same exe/server entry points, MCP tool names, config files and mod packageId. They differ in speed and token cost.
 
 | Tool | Source used | Upstream |
 |---|---|---|
+| RimWorldForge | [Steve524/RimWorldForge](https://github.com/Steve524/RimWorldForge) | [SenjuWoo/RimWorldForge](https://github.com/SenjuWoo/RimWorldForge) |
 | DecompilerServer | [Steve524/DecompilerServer](https://github.com/Steve524/DecompilerServer) | [pardeike/DecompilerServer](https://github.com/pardeike/DecompilerServer) |
 | GABS | [Steve524/GABS](https://github.com/Steve524/GABS) | [pardeike/GABS](https://github.com/pardeike/GABS) |
 | RimBridgeServer | [Steve524/RimBridgeServer](https://github.com/Steve524/RimBridgeServer) | [pardeike/RimBridgeServer](https://github.com/pardeike/RimBridgeServer) |
@@ -39,7 +40,7 @@ cd RimWorldModToolbox
 ### 2. RimWorldForge (Def index, XML validation, Player.log analysis)
 
 ```
-git clone https://github.com/SenjuWoo/RimWorldForge mcp\RimWorldForge
+git clone https://github.com/Steve524/RimWorldForge mcp\RimWorldForge
 python -m venv mcp\RimWorldForge\.venv
 mcp\RimWorldForge\.venv\Scripts\python -m pip install -e mcp\RimWorldForge
 ```

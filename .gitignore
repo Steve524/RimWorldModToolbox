@@ -4,6 +4,8 @@
 /backups/
 /local.json
 __pycache__/
+.pytest_cache/
+.hypothesis/
 
 # Run folders (one per task)
 /team/runs/*

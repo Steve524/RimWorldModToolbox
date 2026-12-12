@@ -27,7 +27,7 @@ You are the main thread. Your steps are in `TOOLBOX\team\WORKFLOW.md`. This file
 - decompiler: read tools. Load your own context with `load_assembly` (`gameDir` = the game folder; if that fails, `assemblyPath` to `Assembly-CSharp.dll`).
 - gabs: `games_list`, `games_show`, `games_status`. `games_stop` only for crash recovery (WORKFLOW).
 - Delegation: T3 Code's `orchestrator_capabilities`, `delegate_task`, `task_cancel`. In other harnesses, their subagent tool.
-- `TOOLBOX\team\snapshot.ps1`.
+- `TOOLBOX\team\snapshot.py` (with `snapshot.ps1` as a compatibility wrapper).
 
 ## Skills
 - `rimworld-forge` (`.agents\skills\rimworld-forge\SKILL.md` in your working folder): you run steps 1–2.

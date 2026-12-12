@@ -54,5 +54,6 @@ Each role file lists its owned files, the exact MCP tools it may call, the skill
 | `team\BRIEF.md` | The brief every delegate gets |
 | `team\roster.yaml` | Who runs each role |
 | `team\roles\` | One file per role |
-| `team\snapshot.ps1` | Baseline copy, hashes, change check, flat Forge workspace |
+| `team\snapshot.py` | Baseline copy, hashes, change check, flat Forge workspace (`snapshot.ps1` wraps it) |
+| `knowledge\` | Shared, version-scoped vanilla RimWorld notes checked before decompiling |
 | `team\runs\` | One folder per task (spec, ledger, baselines, delegate scratch) |

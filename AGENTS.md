@@ -9,6 +9,8 @@ The source for the RimWorld tooling: the `/rimworld-team` workflow, and the **ki
 | `kit.py` | Installs the kit: `python kit.py <ModFolder>`, `--new <slug>`, `--refresh`, `--doctor` |
 | `kit/` | Kit templates: per-harness MCP and settings files, with `{{TOOLBOX}}`-style placeholders |
 | `team/` | The workflow. `team\SKILL.md` is the skill source. Start at `team\README.md` |
+| `knowledge/` | Shared, version-scoped vanilla RimWorld facts (`knowledge\1.7\`). Checked before decompiling |
+| `tests/` | Property tests and invariants for `kit.py` and `team\snapshot.py` (`pip install pytest hypothesis`, then `python -m pytest tests`) |
 | `mcp/` | The installed MCP servers (not in git). The `rimworld-forge` skill source is `mcp\RimWorldForge\skills\rimworld-forge\SKILL.md` |
 | `templates/` | New-mod template; example `Mods\AGENTS.md` |
 | `docs/` | Install, how it works, harness setup, findings, research, design history |

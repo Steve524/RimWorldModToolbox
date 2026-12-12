@@ -8,7 +8,7 @@ Facts verified against the real game and tools while building this (RimWorld 1.6
 |---|---|---|
 | Every top-level folder in `Mods` loads as a mod, dot-folders included | `Verse.ModLister.RebuildModList` → `new DirectoryInfo(ModsFolderPath).GetDirectories()`; `TryAddMod` has no filter | Never put tool or harness folders at the `Mods` root. Kit folders live inside mod folders |
 | Only the top level is scanned | Same method | A `.claude` inside a mod folder is ignored by the mod scan |
-| A Workshop upload ships the whole mod folder | `GetWorkshopUploadDirectory()` returns the mod's root; no filter | Publish from a clean copy: `snapshot.ps1 -Copy` skips the kit and build output |
+| A Workshop upload ships the whole mod folder | `GetWorkshopUploadDirectory()` returns the mod's root; no filter | Publish from a clean copy: `python team\snapshot.py -Mod <mod> -Copy <dest>` skips the kit and build output (`snapshot.ps1` wraps it) |
 | Defs load only from `Defs/` in the active load folders | `ModContentPack.LoadDefs` | Validation must follow `LoadFolders.xml` |
 | defNames only need to be unique within one Def type | e.g. a `BiomeDef` and a `FeatureDef` both named `ZBiome_AlpineMeadow` in a working mod | Forge's `def.duplicate` across types is a false positive |
 | A running game locks mod DLLs | Build fails while RimWorld runs | The game is closed before every build |
@@ -21,7 +21,7 @@ Facts verified against the real game and tools while building this (RimWorld 1.6
 | 11 MCP tools; C# helpers (`csharp-scaffold`, `csharp-build`) and `stage` are CLI-only | `mcp_server/server.py`, `src/rwforge/cli.py` | Role files name only real tools |
 | `stage --approve` deletes `Mods\<name>` (`rmtree`) before copying | `builder.py` → `util.copytree_clean` | Nobody runs `stage` or `rw_build`; builders edit the mod folder directly |
 | `rw_project_new` without `workspace` writes into the current folder | `project.py` | Always pass an explicit `workspace` in the run folder |
-| `rw_validate` only scans a flat `source\{About,Defs,Patches,Textures}` workspace, and writes `reports\validation.json` | `validator.py` | `snapshot.ps1 -Forge` flattens the real candidate (following `LoadFolders.xml`) into a scratch workspace, and exits `NO XML` instead of a false pass |
+| `rw_validate` only scans a flat `source\{About,Defs,Patches,Textures}` workspace, and writes `reports\validation.json` | `validator.py` | `python team\snapshot.py -Mod <mod> -Forge <dest> -Version <v>` flattens the real candidate (following `LoadFolders.xml`) into a scratch workspace, and exits `NO XML` instead of a false pass |
 | `rw_index` writes one shared JSON, non-atomically | `indexer.py`, `util.py` | Only the Producer runs it, at intake, before any delegate |
 | `rw_def_search` misses content the indexer doesn't see | `indexer.py` (only `1.6/` + `Common/`) | A search miss is not proof of absence; check raw `Data\` XML or the decompiler |
 | 1.6 is hardcoded in defaults and the version warning | `project.py`, `generator.py`, `validator.py` | Set versions explicitly; re-check `About.xml` after generation |

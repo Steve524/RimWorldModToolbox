@@ -1,6 +1,6 @@
 # Delegate brief
 
-Paste this, filled in, as the task of every delegate (T3 Code: `delegate_task`; other harnesses: their subagent tool). The child sees nothing else, so inline the role file body. Don't just pass its path. Replace every `<TOOLBOX>`, `<MODS>`, `<GAME>`, `<PLAYER>`, `<RUN>`, and the same bare names inside the role file, with the real paths. `SNAP` in a role file means the Script line below.
+Paste this, filled in, as the task of every delegate (T3 Code: `delegate_task`; other harnesses: their subagent tool). Pass the role file's absolute path — do **not** paste the role file body verbatim (delegates already read files in `TOOLBOX` and `MODS`, and pasting inflates prompt tokens across rounds). Replace every `<TOOLBOX>`, `<MODS>`, `<GAME>`, `<PLAYER>`, `<RUN>` with the real paths.
 
 ```
 You are the <ROLE> (<i> of <N>) on a RimWorld mod team. Do only this role.
@@ -8,10 +8,20 @@ Write only: <RUN>\<role>-<i>\  and these mod globs: <globs | none>.
 Do not start subagents or delegates.
 <QA only: You are the only agent that runs RimWorld.>
 
+== Paths ==
+TOOLBOX = <abs path>
+MODS    = <abs path>
+GAME    = <abs path>
+PLAYER  = <abs path>
+RUN     = <abs path>
+SNAP    = python <TOOLBOX>\team\snapshot.py
+
 == First ==
-1. Tool check, only for servers your role needs: rimworldforge `rw_doctor`, decompiler `status`, gabs `games_status`.
+1. Read your role file: <TOOLBOX>\team\roles\<core|specialists>\<role>.md (resolve TOOLBOX/MODS/GAME/PLAYER/RUN/SNAP using == Paths == above).
+   If you cannot read the role file (e.g. sandbox restriction), reply `STATUS: BLOCKED cannot read role file` and stop.
+2. Tool check, only for servers listed in your role file's `needs:`: rimworldforge `rw_doctor`, decompiler `status`, gabs `games_status`.
    If one is missing, reply `STATUS: BLOCKED missing MCP <name>` and stop.
-2. Read <MODS>\AGENTS.md and <Mod>\AGENTS.md if they exist.
+3. Read <MODS>\AGENTS.md and <Mod>\AGENTS.md if they exist.
 
 == Hard rules ==
 - Game version = what rw_doctor reports (<version>). Not memory, not docs.
@@ -22,15 +32,17 @@ Do not start subagents or delegates.
 - <Only if Multiplayer matters for this mod:> game-state changes go through [SyncMethod] / MP.RegisterSync*. Randomness uses Verse.Rand, never System.Random.
 - Only QA touches gabs beyond games_status.
 
-== Role ==
-<role file body, verbatim>
+== Decompiler discipline (if your role uses decompiler) ==
+1. Check <RUN>\refs.md and <TOOLBOX>\knowledge\<major.minor>\ before calling decompiler.
+2. Narrow first: `search_types` / `search_members` / `search_symbols` with filters and small `limit` (10–20), or `get_members_of_type` (`mode: "ids"` or `"signatures"`).
+3. Signatures & outlines before bodies: `resolve_member_id`, `get_member_signature`, `get_ast_outline`.
+4. Batch or slice: `batch_get_decompiled_source` (`maxLinesPerMember`, `maxTotalChars`) or `plan_chunking` + `get_source_slice`. Use full `get_decompiled_source` only when correctness needs the full body; don't repeat an equivalent query when thread or `refs.md` evidence already answers the question (a cached signature can still be followed by a slice/body read when needed).
 
 == Task ==
 Mod: <abs path>   Type: <type>   Round: <n>
 Goal: <1–3 lines>
 Out of scope: <list>
 Inputs: <abs paths: spec.md, refs.md, base\, candidate-r<n>\, hashes.txt, prior findings>
-Script: powershell -NoProfile -ExecutionPolicy Bypass -File <TOOLBOX>\team\snapshot.ps1
 Player-data writes allowed: <from the user's consent line | none>
 <Re-review: check only open ids <S2,S5> and code changed since candidate-r<n-1>.>
 

@@ -9,7 +9,7 @@ A repeatable **AI agent team for RimWorld modding**. Open any mod folder in your
 - one **QA** that drives the live game
 - **specialists** (systems & balance, content & quests, writing, UI, art, sound, compatibility & saves, framework API, Multiplayer sync), pulled in automatically when the task needs them
 
-It works for new mods and existing ones. It is built on three open-source MCP servers: [RimWorldForge](https://github.com/SenjuWoo/RimWorldForge) (Defs and validation), [DecompilerServer](https://github.com/Steve524/DecompilerServer) (the game's C#), and [GABS](https://github.com/Steve524/GABS) + [RimBridgeServer](https://github.com/Steve524/RimBridgeServer) (the live game). The last three are forks of the pardeike originals; see [Tool sources](docs/install.md#tool-sources).
+It works for new mods and existing ones. It is built on three open-source MCP servers: [RimWorldForge](https://github.com/Steve524/RimWorldForge) (Defs and validation), [DecompilerServer](https://github.com/Steve524/DecompilerServer) (the game's C#), and [GABS](https://github.com/Steve524/GABS) + [RimBridgeServer](https://github.com/Steve524/RimBridgeServer) (the live game). All four are Steven's forks of the upstream originals; see [Tool sources](docs/install.md#tool-sources).
 
 ```
 /rimworld-team add a hotkey that opens and closes all doors
@@ -51,7 +51,8 @@ Pick models per role in [`team/roster.yaml`](team/roster.yaml). It defaults to y
 |---|---|
 | `kit.py` | Installs and refreshes the kit; `--doctor` checks your setup |
 | `kit/` | Per-harness config templates |
-| `team/` | The workflow: `SKILL.md`, `WORKFLOW.md`, `BRIEF.md`, `roster.yaml`, `roles/`, `snapshot.ps1` |
+| `team/` | The workflow: `SKILL.md`, `WORKFLOW.md`, `BRIEF.md`, `roster.yaml`, `roles/`, `snapshot.py` (`snapshot.ps1` wraps it) |
+| `knowledge/` | Shared, version-scoped vanilla RimWorld notes checked before decompiling |
 | `templates/` | A new-mod template, and an example `Mods\AGENTS.md` for your core mods |
 | `docs/` | Install, how it works, harness setup, RimWorld findings, research, design history |
 | `mcp/` | Where you install the MCP servers (not in git) |
@@ -61,7 +62,7 @@ Pick models per role in [`team/roster.yaml`](team/roster.yaml). It defaults to y
 - Windows, Steam RimWorld 1.7 (stable, Waylith engine). `rw_doctor` reports the installed build. RimBridgeServer 2.8.1+ supports 1.7, so in-game QA works.
 - Python 3.11+, Git, .NET 10 runtime, and .NET SDK for C# mods.
 - Multiplayer is checked statically. Runtime MP tests need extra setup ([docs/rimworld-findings.md](docs/rimworld-findings.md)).
-- Publishing: a Workshop upload ships the whole folder, so publish from a clean copy (`powershell -NoProfile -ExecutionPolicy Bypass -File team\snapshot.ps1 -Mod <mod> -Copy <folder>`).
+- Publishing: a Workshop upload ships the whole folder, so publish from a clean copy (`python team\snapshot.py -Mod <mod> -Copy <folder>`).
 
 ## License
 
