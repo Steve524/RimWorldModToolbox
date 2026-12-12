@@ -11,7 +11,7 @@ The skill that started you lists the real paths for this machine. Use them where
 | GAME | The RimWorld install folder |
 | PLAYER | RimWorld's player-data folder (`Config\`, `Saves\`, `Player.log`) |
 | RUN | `TOOLBOX\team\runs\<ModFolder>\<yyyymmdd-slug>` |
-| SNAP | `powershell -NoProfile -ExecutionPolicy Bypass -File TOOLBOX\team\snapshot.ps1` |
+| SNAP | `python TOOLBOX\team\snapshot.py` (`snapshot.ps1` wraps it for legacy callers) |
 
 **Write rule (everyone):** a delegate writes only its own `RUN\<role>-<i>\` folder and the mod globs its brief assigns. You write everything else in RUN. Inside MODS, nobody writes outside the mod folder named in the brief.
 
@@ -33,6 +33,7 @@ The skill that started you lists the real paths for this machine. Use them where
    - Record resolved ids in the ledger.
 4. **Recon.**
    - Librarian(s) in parallel, split by question area, plus **every triggered specialist**, drafting its part of the spec. One order to keep: when both run, Content & Quest writes the Def sheet first, then Systems & Balance balance-checks it. Done when every claim in `RUN\refs.md` has tool evidence.
+   - If Librarian replies with reusable vanilla facts under `KNOWLEDGE:`, stage them in `RUN\knowledge.md` (keeping `TOOLBOX` clean during the run) and mention them in the step 9 report so the user can decide whether to promote them into `TOOLBOX\knowledge\<major.minor>\`.
    - Bug fix: first ask the user the repro consent line: "QA will run the game with mod list X and load save Y (backed up first). A Builder may add temporary `[DBG]` logs. Everything is restored after. OK?" Then loop until the bug is red:
      1. QA builds the red loop (see `qa.md`) and always ends with the game stopped.
      2. QA replies `NEED LOGS`: delegate a Builder to add only `[DBG-<slug>]` logs.
@@ -67,7 +68,8 @@ The skill that started you lists the real paths for this machine. Use them where
    - Done when the test gate is green and `-Check` still passes afterwards.
 9. **Human gates, then done.**
    - If Art, Sound or UI/UX ran, ask the user to sign off on style, loudness and feel. Give them the screenshot paths and the sounds to listen to.
-   - Report: gate table, highest evidence tier, files changed, follow-ups, resolved models and taskIds.
+   - Report: gate table, highest evidence tier, files changed, follow-ups, staged knowledge (`RUN\knowledge.md`, if any), resolved models and taskIds.
+   - If the user approves staged knowledge entries, copy them into `TOOLBOX\knowledge\<major.minor>\` and update its `README.md` index.
    - Publish only if the user asks, and from a clean copy (`SNAP -Mod <mod> -Copy <folder>` drops the harness kit).
    - Rollback (only if the user asks): move the mod folder to `TOOLBOX\backups\<Mod>-<date>`, then copy `RUN\base` back. New mod: move it to backups.
 

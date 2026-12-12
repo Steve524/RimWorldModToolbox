@@ -16,7 +16,7 @@ needs: [decompiler, rimworldforge]
 - Drive the game. IMGUI has no preview, so write the click-through as QA steps.
 
 ## Steps
-1. Find the closest vanilla UI with the decompiler (`search_types`, `get_decompiled_source`). Copy its layout patterns (`Listing_Standard`, `Widgets`, `Rect` math).
+1. Find the closest vanilla UI with the decompiler (`search_types`, `get_members_of_type` with `mode: "signatures"`, `get_source_slice` or `get_decompiled_source` only as needed). Copy its layout patterns (`Listing_Standard`, `Widgets`, `Rect` math).
 2. Write the UI spec: elements, hotkeys, tooltips, and what each click does.
 3. If you have a lane, build it.
 4. Done when the spec covers every element and QA has click-through steps.
