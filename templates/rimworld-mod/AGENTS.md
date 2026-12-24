@@ -46,7 +46,7 @@ Optional. Used by `/rimworld-team`. Remove this section if you don't need it.
 - Build: `<e.g. dotnet build Source/<Mod>.csproj -c Release, or "XML only, no build">`
 - Validate: `rw_validate` can't read a mod folder directly. Run `python <toolbox>\team\snapshot.py -Mod <this folder> -Forge <scratch> -Version <v>`, then `rw_validate` on `<scratch>`.
 - Decompiler: check `<toolbox>\knowledge\<major.minor>\` first; use progressive lookup (`search_types` / `get_members_of_type(mode="signatures")` / `get_member_signature` / `batch_get_decompiled_source` / `get_source_slice`) before full `get_decompiled_source`.
-- In game: `gabs` → `games_start rimworld`, then `<how to see this mod working: debug action, spawn X, open tab Y>`.
+- In game: `gabs` → `games_start rimworld`, then `<how to see this mod working: debug action, spawn X, open tab Y>`. Call `rimworld/get_ui_layout` with `actionableOnly: true`, and see the gabs cheat sheet in `<toolbox>\team\roles\core\qa.md`.
 - Read errors: `rimworldforge` `rw_log_analyze` on `Player.log`.
 
 ## Ways to hurt yourself here
