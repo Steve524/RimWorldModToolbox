@@ -28,9 +28,10 @@ The skill that started you lists the real paths for this machine. Use them where
    - Done when the ledger has goal, out of scope (3 lines max), version, and baseline.
 2. **Triage** (tables below): task type, category hint, specialists by trigger. Done when each pick has a one-line reason in the ledger.
 3. **Resolve the roster.** Read `TOOLBOX\team\roster.yaml`. Call `orchestrator_capabilities` once. Map each role in the lineup to a provider, model, and that provider's own effort option. `inherit` means your own value. No capabilities tool (not T3 Code): use your harness's native subagents, everything `inherit`, and note it.
+   - Validate each role's optional `options` against its model's capabilities. On every `delegate_task`, pass them in `target.options` alongside the mapped effort option.
    - Errors: a role file in `roles\` (other than producer) with no roster line, a roster line with no role file, or `qa` instances not 1. More builders than lanes: use fewer and say so.
    - Done when every role resolves. If one can't, stop and tell the user exactly which. Never substitute.
-   - Record resolved ids in the ledger.
+   - Record resolved ids and options in the ledger.
 4. **Recon.**
    - Librarian(s) in parallel, split by question area, plus **every triggered specialist**, drafting its part of the spec. One order to keep: when both run, Content & Quest writes the Def sheet first, then Systems & Balance balance-checks it. Done when every claim in `RUN\refs.md` has tool evidence.
    - If Librarian replies with reusable vanilla facts under `KNOWLEDGE:`, stage them in `RUN\knowledge.md` (keeping `TOOLBOX` clean during the run) and mention them in the step 9 report so the user can decide whether to promote them into `TOOLBOX\knowledge\<major.minor>\`.
