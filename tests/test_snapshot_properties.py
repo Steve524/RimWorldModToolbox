@@ -9,11 +9,13 @@ Covers:
 from __future__ import annotations
 
 import hashlib
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+import pytest
 from hypothesis import given, settings, strategies as st
 
 TOOLBOX = Path(__file__).resolve().parent.parent
@@ -192,6 +194,7 @@ def test_invariant_snapshot_forge_loadfolders_and_no_xml() -> None:
         assert (f1 / "source" / "Textures" / "Things" / "A.png").is_file()
 
 
+@pytest.mark.skipif(not shutil.which("powershell"), reason="Windows PowerShell only")
 def test_snapshot_ps1_wrapper_compatibility() -> None:
     """Backwards-compatible snapshot.ps1 wrapper delegates cleanly to snapshot.py."""
     with tempfile.TemporaryDirectory() as tmp:

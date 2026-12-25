@@ -100,7 +100,8 @@ def test_prop_trust_warnings_and_idempotency(
                 assert str(target).lower() in {k.lower() for k in parsed["projects"]}
             if has_muse:
                 parsed = json.loads((fake_home / ".config" / "muse" / "trust.json").read_text(encoding="utf-8"))
-                assert ("\\\\?\\" + str(target)).lower() in {k.lower() for k in parsed["projects"]}
+                prefix = "\\\\?\\" if kit.WINDOWS else ""
+                assert (prefix + str(target)).lower() in {k.lower() for k in parsed["projects"]}
             if has_agy:
                 parsed = json.loads((fake_home / ".gemini" / "antigravity-cli" / "settings.json").read_text(encoding="utf-8"))
                 assert str(target).lower() in {w.lower() for w in parsed["trustedWorkspaces"]}
@@ -194,6 +195,7 @@ def test_prop_doctor_directpath_target_check(target_exists: bool) -> None:
              mock.patch.object(kit, "TOOLBOX", tmp_path / "toolbox"), \
              mock.patch.object(kit, "FORGE_ROOT", tmp_path / "toolbox" / "mcp" / "RimWorldForge"), \
              mock.patch.object(kit.shutil, "which", return_value=None), \
+             mock.patch.object(kit, "WINDOWS", True), \
              contextlib.redirect_stdout(buf):
             kit.doctor()
             out = buf.getvalue()
@@ -263,6 +265,28 @@ def test_invariant_kit_files_valid_and_no_unfilled_placeholders() -> None:
             json.loads(content)
         elif rel.endswith(".toml"):
             tomllib.loads(content)
+
+
+@pytest.mark.parametrize("windows", [True, False])
+def test_invariant_kit_files_per_platform(windows: bool) -> None:
+    """Windows keeps its paths and GABS. Elsewhere: native paths, no GABS, no Windows variables."""
+    with tempfile.TemporaryDirectory() as tmp:
+        fake_mods = Path(tmp) / "RimWorld" / "Mods"
+        fake_mods.mkdir(parents=True)
+        with mock.patch.object(kit, "LOCAL", Path(tmp) / "local.json"), \
+             mock.patch.object(kit, "WINDOWS", windows), \
+             mock.patch.object(Path, "home", return_value=Path(tmp)):
+            kit.load_paths(str(fake_mods))
+            files = kit.kit_files()
+    configs = [".mcp.json", ".cursor/mcp.json", ".agents/mcp_config.json", ".codex/config.toml",
+               "opencode.json", ".claude/settings.json"]
+    for rel in configs:
+        assert ("gabs" in files[rel]) is windows, rel
+        assert ("LocalLow" in files[rel]) is (windows and rel in (".codex/config.toml", ".claude/settings.json")), rel
+        assert windows or not re.search(r"\.exe|Scripts|APPDATA|USERPROFILE", files[rel]), rel
+    servers = set(json.loads(files[".mcp.json"])["mcpServers"])
+    assert servers == {"rimworldforge", "decompiler"} | ({"gabs"} if windows else set())
+    assert set(tomllib.loads(files[".codex/config.toml"])["mcp_servers"]) == servers
 
 
 @given(user_content=st.text(min_size=1, max_size=200))

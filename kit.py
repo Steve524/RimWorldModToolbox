@@ -18,7 +18,7 @@ replaced with this machine's paths. The Mods path is saved in local.json (not co
 It also adds the folder to Codex, Muse and Antigravity CLI trusted projects (they only load project
 config from trusted folders; skip with --no-trust), and to the mod's local git exclude so kit files are
 never committed. Replaced files are moved to backups\\kit\\, never deleted.
-Windows only for now. Python 3.11+, standard library only.
+Windows, plus Linux for code-only work (no live game, so no GABS). Python 3.11+, standard library only.
 """
 from __future__ import annotations
 
@@ -31,10 +31,18 @@ import shutil
 import subprocess
 import sys
 import time
-import tomllib
 from pathlib import Path
 
+WINDOWS = sys.platform == "win32"
 TOOLBOX = Path(__file__).resolve().parent
+if not WINDOWS and sys.version_info < (3, 11):  # older system python3: rerun with RimWorldForge's venv
+    _venv = TOOLBOX / "mcp" / "RimWorldForge" / ".venv"
+    if __name__ == "__main__" and (_venv / "bin" / "python").is_file() and Path(sys.prefix) != _venv:
+        os.execv(_venv / "bin" / "python", [str(_venv / "bin" / "python"), *sys.argv])
+    raise SystemExit("kit.py needs Python 3.11+ (here or in mcp/RimWorldForge/.venv, see docs/install.md).")
+
+import tomllib
+
 LOCAL = TOOLBOX / "local.json"
 BACKUPS = TOOLBOX / "backups" / "kit"
 STAMP = time.strftime("%Y%m%d-%H%M%S")
@@ -58,7 +66,7 @@ def steam_mods_candidates() -> list[Path]:
         import winreg
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as k:
             roots.append(Path(winreg.QueryValueEx(k, "SteamPath")[0]))
-    except OSError:
+    except (ImportError, OSError):  # no winreg off Windows
         pass
     roots.append(Path(r"C:\Program Files (x86)\Steam"))
     libs: list[Path] = []
@@ -95,7 +103,8 @@ def load_paths(mods_arg: str | None) -> None:
     MODS = mods
     PATHS.update({
         "TOOLBOX": str(TOOLBOX), "MODS": str(mods), "GAME": str(mods.parent),
-        "PLAYER": str(home / "AppData" / "LocalLow" / "Ludeon Studios" / "RimWorld by Ludeon Studios"),
+        "PLAYER": str(home / ("AppData/LocalLow" if WINDOWS else ".config/unity3d")
+                      / "Ludeon Studios" / "RimWorld by Ludeon Studios"),
         "HOME": str(home),
         "APPDATA": os.environ.get("APPDATA", str(home / "AppData" / "Roaming")),
         "LOCALAPPDATA": os.environ.get("LOCALAPPDATA", str(home / "AppData" / "Local")),
@@ -112,12 +121,28 @@ def fill(text: str, slash: str = "\\") -> str:
     return text
 
 
+def native(text: str) -> str:
+    """The sources use Windows paths and binary names. Off Windows, turn them into this machine's."""
+    return text if WINDOWS else text.replace("\\", "/").replace("/Scripts/", "/bin/").replace(".exe", "")
+
+
+def left_out() -> tuple[str, ...]:
+    """Kit entries that don't apply off Windows: GABS (it drives the live game), Windows variables, and
+    the player-data folder when there is none."""
+    if WINDOWS:
+        return ()
+    player = () if Path(PATHS["PLAYER"]).is_dir() else ("{{PLAYER}}",)
+    return ("gabs", "USERPROFILE", "APPDATA", "LOCALAPPDATA", *player)
+
+
 def fill_json(text: str) -> str:
+    skip = left_out()
+
     def walk(o):
         if isinstance(o, dict):
-            return {k: walk(v) for k, v in o.items()}
+            return {k: walk(v) for k, v in o.items() if k not in skip}
         if isinstance(o, list):
-            return [walk(v) for v in o]
+            return [walk(v) for v in o if v not in skip]
         if isinstance(o, str) and "{{" in o:
             return os.path.normpath(fill(o))
         return o
@@ -127,9 +152,16 @@ def fill_json(text: str) -> str:
 def kit_files() -> dict[str, str]:
     """Relative target path -> file text, filled in for this machine."""
     def read(p: Path) -> str:
-        return p.read_text(encoding="utf-8").replace("\r\n", "\n")
+        return native(p.read_text(encoding="utf-8").replace("\r\n", "\n"))
 
     team = fill(read(TOOLBOX / "team" / "SKILL.md"))
+    codex = read(TOOLBOX / "kit" / "codex-config.toml")
+    if not WINDOWS:
+        team += (f"\nThis machine isn't Windows. In the team files, read `\\` in paths as `/`, `python` as `{sys.executable}`, "
+                 "and `.venv\\Scripts\\x.exe` as `.venv/bin/x`. There is no `gabs` here: skip live-game steps and say so.\n")
+        codex = re.sub(r"\[mcp_servers\.gabs\]\n(?:.+\n)+\n", "", codex)
+        if "{{PLAYER}}" in left_out():
+            codex = codex.replace(', "{{PLAYER}}"', "")
     forge_src = FORGE_ROOT / "skills" / "rimworld-forge" / "SKILL.md"
     forge = None
     if forge_src.is_file():
@@ -140,7 +172,7 @@ def kit_files() -> dict[str, str]:
         ".mcp.json": mcp,
         ".cursor/mcp.json": mcp,
         ".agents/mcp_config.json": mcp,
-        ".codex/config.toml": fill(read(TOOLBOX / "kit" / "codex-config.toml"), "/"),
+        ".codex/config.toml": fill(codex, "/"),
         "opencode.json": fill_json(read(TOOLBOX / "kit" / "opencode.json")),
         ".claude/settings.json": fill_json(read(TOOLBOX / "kit" / "claude-settings.json")),
     }
@@ -240,6 +272,7 @@ def trust(target: Path) -> tuple[list[str], list[str]]:
     """Returns (trusted now, harnesses whose config file doesn't exist yet)."""
     done, missing = [], []
     path = str(target)
+    codex_key = path.lower() if WINDOWS else path  # paths are case-sensitive elsewhere
     codex = Path.home() / ".codex" / "config.toml"
     if not codex.is_file():
         missing.append("Codex")
@@ -248,7 +281,7 @@ def trust(target: Path) -> tuple[list[str], list[str]]:
         keys = {k.lower() for k in tomllib.loads(s).get("projects", {})}
         if path.lower() not in keys:
             backup_global(codex)
-            s = s.rstrip("\n") + f"\n\n[projects.{toml_key(path.lower())}]\ntrust_level = \"trusted\"\n"
+            s = s.rstrip("\n") + f"\n\n[projects.{toml_key(codex_key)}]\ntrust_level = \"trusted\"\n"
             tomllib.loads(s)
             codex.write_text(s, encoding="utf-8")
             done.append("Codex")
@@ -257,7 +290,7 @@ def trust(target: Path) -> tuple[list[str], list[str]]:
         missing.append("Muse")
     else:
         d = json.loads(muse.read_text(encoding="utf-8"))
-        key = "\\\\?\\" + path
+        key = ("\\\\?\\" if WINDOWS else "") + path
         if key.lower() not in {k.lower() for k in d.get("projects", {})}:
             backup_global(muse)
             d.setdefault("projects", {})[key] = {"decision": "trusted"}
@@ -282,8 +315,10 @@ def trust(target: Path) -> tuple[list[str], list[str]]:
 def doctor() -> int:
     bad = 0
 
-    def line(ok: bool | None, what: str, hint: str = "") -> None:
+    def line(ok: bool | None, what: str, hint: str = "", live: bool = False) -> None:
         nonlocal bad
+        if live and not ok and not WINDOWS:  # only needed to run the game: optional on a code-only machine
+            ok = None
         mark = {True: "ok  ", False: "MISS", None: "info"}[ok]
         bad += ok is False
         print(f"[{mark}] {what}" + (f"\n         -> {hint}" if hint and ok is not True else ""))
@@ -291,22 +326,22 @@ def doctor() -> int:
     print("Paths:")
     for k in ("TOOLBOX", "MODS", "GAME", "PLAYER"):
         print(f"  {k:8} {PATHS[k]}")
-    line(sys.platform == "win32", "Windows", "Only Windows is supported for now.")
+    line(True if WINDOWS else None, "Windows", "Not Windows: code-only. Live-game checks below are optional.")
     line(sys.version_info >= (3, 11), f"Python {sys.version.split()[0]} (3.11+)", "Install Python 3.11 or newer.")
     line(bool(shutil.which("git")), "git on PATH", "Install Git for Windows.")
     v = Path(PATHS["GAME"]) / "Version.txt"
-    line(v.is_file(), f"RimWorld found: {v.read_text().strip() if v.is_file() else '-'}", "Wrong Mods folder? Use --mods.")
-    line(Path(PATHS["PLAYER"]).is_dir(), "RimWorld player-data folder", "Start RimWorld once so it creates it.")
-    fpy = FORGE_ROOT / ".venv" / "Scripts" / "python.exe"
+    line(v.is_file(), f"RimWorld found: {v.read_text().strip() if v.is_file() else '-'}", "Wrong Mods folder? Use --mods.", live=True)
+    line(Path(PATHS["PLAYER"]).is_dir(), "RimWorld player-data folder", "Start RimWorld once so it creates it.", live=True)
+    fpy = FORGE_ROOT / native(".venv/Scripts/python.exe")
     line(fpy.is_file() and (FORGE_ROOT / "mcp_server" / "server.py").is_file(),
          "RimWorldForge in mcp\\RimWorldForge (with .venv)", "See docs\\install.md, RimWorldForge.")
     line((FORGE_ROOT / "skills" / "rimworld-forge" / "SKILL.md").is_file(),
          "rimworld-forge skill (ships with RimWorldForge)", "Update RimWorldForge.")
-    line((TOOLBOX / "mcp" / "DecompilerServer" / "DecompilerServer.exe").is_file(),
+    line((TOOLBOX / "mcp" / "DecompilerServer" / native("DecompilerServer.exe")).is_file(),
          "DecompilerServer in mcp\\DecompilerServer", "See docs\\install.md, DecompilerServer.")
     rt = subprocess.run(["dotnet", "--list-runtimes"], capture_output=True, text=True) if shutil.which("dotnet") else None
     line(bool(rt and "Microsoft.NETCore.App 10." in rt.stdout), ".NET 10 runtime (for DecompilerServer)", "Install the .NET 10 runtime.")
-    line((TOOLBOX / "mcp" / "GABS" / "gabs.exe").is_file(), "GABS in mcp\\GABS", "See docs\\install.md, GABS.")
+    line((TOOLBOX / "mcp" / "GABS" / "gabs.exe").is_file(), "GABS in mcp\\GABS", "See docs\\install.md, GABS.", live=True)
     gcfg = Path.home() / ".gabs" / "config.json"
     try:
         raw = json.loads(gcfg.read_text(encoding="utf-8")) if gcfg.is_file() else None
@@ -318,12 +353,12 @@ def doctor() -> int:
     except ValueError:
         game, bad_json = None, True
     line(bool(game), "GABS has a 'rimworld' game in ~/.gabs/config.json",
-         "~/.gabs/config.json is not valid JSON (write paths with \\\\)." if bad_json else "See docs\\install.md, GABS.")
+         "~/.gabs/config.json is not valid JSON (write paths with \\\\)." if bad_json else "See docs\\install.md, GABS.", live=True)
     if game and game.get("launchMode") == "DirectPath":
         target_val = game.get("target")
         target_ok = isinstance(target_val, str) and bool(target_val) and Path(target_val).is_file()
         line(target_ok, f"GABS launch target exists: {target_val or '-'}",
-             "Fix 'target' in ~/.gabs/config.json, or run: gabs games doctor rimworld")
+             "Fix 'target' in ~/.gabs/config.json, or run: gabs games doctor rimworld", live=True)
     mods_ids = set()
     for d in MODS.iterdir() if MODS.is_dir() else []:
         a = d / "About" / "About.xml"
@@ -331,7 +366,7 @@ def doctor() -> int:
             m = re.search(r"<packageId>\s*([^<]+?)\s*</packageId>", a.read_text(encoding="utf-8", errors="replace"), re.I)
             if m:
                 mods_ids.add(m.group(1).lower())
-    line("brrainz.rimbridgeserver" in mods_ids, "RimBridgeServer mod in Mods (in-game half of GABS)", "See docs\\install.md, RimBridgeServer.")
+    line("brrainz.rimbridgeserver" in mods_ids, "RimBridgeServer mod in Mods (in-game half of GABS)", "See docs\\install.md, RimBridgeServer.", live=True)
     line(True if "brrainz.harmony" in mods_ids else None, "Harmony mod in Mods", "Or subscribe on the Workshop. Most C# mods need it.")
     for name, exe in (("Claude Code", "claude"), ("Codex", "codex"), ("OpenCode", "opencode"),
                       ("Antigravity", "agy"), ("Muse Code", "muse")):
