@@ -357,5 +357,5 @@ def test_invariant_roster_matches_role_files() -> None:
     roster_text = (TOOLBOX / "team" / "roster.yaml").read_text(encoding="utf-8")
     roster_roles = set(re.findall(r"^\s{2}([a-z][a-z0-9-]+):\s*\{", roster_text, re.M))
     assert role_files == roster_roles
-    qa_match = re.search(r"^\s{2}qa:\s*\{[^}]*instances:\s*(\d+)", roster_text, re.M)
+    qa_match = re.search(r"^\s{2}qa:\s*\{.*\binstances:\s*(\d+)", roster_text, re.M)
     assert qa_match and int(qa_match.group(1)) == 1

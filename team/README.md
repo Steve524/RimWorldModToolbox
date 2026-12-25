@@ -15,7 +15,7 @@ You never pick roles. The Producer sorts the task and pulls in each specialist w
 | `SKILL.md` | Skill source. `kit.py` fills in the machine's paths |
 | `WORKFLOW.md` | The steps the main thread (Producer) follows: triage, gates, review loop |
 | `BRIEF.md` | The text every delegate gets |
-| `roster.yaml` | **Edit this.** One line per role: provider, model, effort, instances |
+| `roster.yaml` | **Edit this.** One line per role: provider, model, effort, optional provider options, instances |
 | `roles\core\` | Producer, Librarian, Builder, Reviewer, QA. Always on |
 | `roles\specialists\` | Systems & Balance, Content & Quest, Writer, UI/UX, Art, Sound, Compat & Save, Framework/API, MP sync. Pulled in by trigger |
 | `snapshot.py` | Baseline copy, hashes, change check, flat Forge workspace for `rw_validate` (`snapshot.ps1` wraps it) |
