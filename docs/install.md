@@ -1,6 +1,6 @@
 # Install
 
-Windows only for now: the paths and harness trust entries assume a Windows Steam install.
+These steps are for Windows with a Steam install. To only write and check code on Linux, see [Linux, code only](#linux-code-only).
 
 ## What you need
 
@@ -104,6 +104,27 @@ That writes the skills and MCP config for every harness into each mod folder (se
   - `blast-radius` from [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack/skills/blast-radius) (pstack)
   
   They aren't bundled here. The role files carry the core of both, so nothing breaks without them.
+
+## Linux, code only
+
+For a machine without the game: the skills, `rimworldforge` and `decompiler` work, but nothing can be tested live. `kit.py` leaves `gabs` out. Use any folder as `Mods`, for example `~/RimWorld/Mods`, and clone your mod into it.
+
+```
+git clone https://github.com/Steve524/RimWorldForge mcp/RimWorldForge
+python3.12 -m venv mcp/RimWorldForge/.venv        # any Python 3.11+
+mcp/RimWorldForge/.venv/bin/python -m pip install -e mcp/RimWorldForge
+
+git clone https://github.com/Steve524/DecompilerServer sources/DecompilerServer
+dotnet publish sources/DecompilerServer/DecompilerServer.csproj -c Release -r linux-x64 --self-contained true -o mcp/DecompilerServer
+
+python3 kit.py --mods ~/RimWorld/Mods --doctor
+python3 kit.py MyMod
+```
+
+- Building DecompilerServer needs the .NET 10 SDK. Running it doesn't: `--self-contained` packs the runtime in.
+- If `python3` is older than 3.11, `kit.py` reruns itself with RimWorldForge's `.venv`.
+- `Krafs.Rimworld.Ref` on NuGet has public reference assemblies (the game's class and method signatures, no code). Mods compile against them, but tests that call game code can't run.
+- `rw_def_search` and friends need the game's own `Data` folder, and `decompiler` needs the real DLLs to show method bodies.
 
 ## Use
 

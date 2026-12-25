@@ -26,7 +26,7 @@ SKIP_DIRS = frozenset({
     "docs",
 })
 SKIP_ROOT_FILES = frozenset({".mcp.json", "opencode.json"})
-MODS_FALLBACK_RE = re.compile(r"\\rimworld\\mods(\\|$)", re.IGNORECASE)
+MODS_FALLBACK_RE = re.compile(r"[\\/]rimworld[\\/]mods([\\/]|$)", re.IGNORECASE)
 
 
 def _load_mods_root() -> str | None:
@@ -53,6 +53,7 @@ def in_mods(full: Path, mods_root: str | None) -> bool:
 
 
 def rel_files(root: Path) -> list[str]:
+    """Relative paths, always with \\ so hash files match across machines. native() turns one into a real path."""
     root_str = str(root)
     prefix_len = len(root_str) + 1
     out: list[str] = []
@@ -73,6 +74,10 @@ def rel_files(root: Path) -> list[str]:
     return out
 
 
+def native(rel: str) -> str:
+    return rel.replace("\\", os.sep)
+
+
 def assert_new_dest(path: str, mods_root: str | None) -> Path:
     full = Path(os.path.abspath(path))
     if in_mods(full, mods_root):
@@ -87,20 +92,20 @@ def copy_rel(src_root: Path, dst_root: Path, rels: list[str]) -> None:
     made: set[str] = set()
     src_s, dst_s = str(src_root), str(dst_root)
     for rel in rels:
-        dst = os.path.join(dst_s, rel)
+        dst = os.path.join(dst_s, native(rel))
         parent = os.path.dirname(dst)
-        key = parent.lower()
+        key = os.path.normcase(parent)
         if key not in made:
             os.makedirs(parent, exist_ok=True)
             made.add(key)
-        shutil.copyfile(os.path.join(src_s, rel), dst)
+        shutil.copyfile(os.path.join(src_s, native(rel)), dst)
 
 
 def hash_lines(root: Path) -> list[str]:
     root_s = str(root)
     lines: list[str] = []
     for rel in rel_files(root):
-        with open(os.path.join(root_s, rel), "rb") as f:
+        with open(os.path.join(root_s, native(rel)), "rb") as f:
             digest = hashlib.file_digest(f, "sha256").hexdigest().upper()
         lines.append(f"{digest}  {rel}")
     lines.sort()
@@ -203,7 +208,7 @@ def main(argv: list[str] | None = None) -> int:
         copied = 0
         for base in folders:
             for sub in ("Defs", "Patches", "Textures"):
-                src_sub = (mod / base / sub) if base else (mod / sub)
+                src_sub = (mod / native(base) / sub) if base else (mod / sub)
                 if not src_sub.is_dir():
                     continue
                 src_sub = src_sub.resolve()
