@@ -66,6 +66,8 @@ The skill that started you lists the real paths for this machine. Use them where
    - First run `SNAP -Mod <mod> -Check RUN\hashes.txt`. Fail: back to 7.
    - The live MODS folder is for the user and the final look. If it is busy and the mod is a git repo with this candidate committed, don't wait: `python TOOLBOX\team\game_copy.py <name> --mod <Mod> --ref <commit> --mods <the test mods>` makes a test copy of the game. Give QA its name.
    - One QA per copy, at most two games at once. Speed tests and real mouse clicks wait until the other game is closed.
+   - Before a speed test: no delegate of yours runs a build, test suite or simulation, and none starts until it is over. A FAIL from a busy PC proves nothing.
+   - While a game runs, let test suites and mutation runs wait if they can. They make each other slower.
    - Run `game_copy.py <name>` again after a game update, or when a mod in the copy changed. `--check` tells you.
    - QA runs the spec's test steps (see `qa.md`) and ends with `games_stop` plus restores.
    - QA red: add a ledger item, go back to 6.
