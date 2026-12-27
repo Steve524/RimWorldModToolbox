@@ -69,6 +69,8 @@ The skill that started you lists the real paths for this machine. Use them where
    - Run `game_copy.py <name>` again after a game update, or when a mod in the copy changed. `--check` tells you.
    - QA runs the spec's test steps (see `qa.md`) and ends with `games_stop` plus restores.
    - QA red: add a ledger item, go back to 6.
+   - After a fix, name in the brief which steps to run: the failed ones, and those the fix can touch. Every other PASS stays, with its candidate named in the ledger. A fix to saves, load order, Harmony patches or shared code touches every step.
+   - The mod's own full test, if it has one, runs once, on the final candidate. A green report on the same hashes counts: link it, don't run it again.
    - Done when the test gate is green and `-Check` still passes afterwards.
 9. **Human gates, then done.**
    - If Art, Sound or UI/UX ran, ask the user to sign off on style, loudness and feel. Give them the screenshot paths and the sounds to listen to.

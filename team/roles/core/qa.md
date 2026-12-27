@@ -32,7 +32,8 @@ If the brief names a copy (made with `TOOLBOX\team\game_copy.py`), use it instea
 ## Steps
 1. If the brief gives `hashes.txt`, run `SNAP -Mod <mod> -Check <hashes.txt>`. If it fails, stop: BLOCKED.
 2. Back up any save you will load into your folder.
-3. `games_start rimworld`, then `games_connect`.
+3. Compare the version in `ModsConfig.xml` with the game's (`rw_doctor`). If the major.minor differs, the game resets the mod list at start, RimBridgeServer never loads and the connect times out. BLOCKED, unless the brief allows you to write the list: then set the version in it first.
+   - Then `games_start rimworld`, `games_connect`.
 4. Check `rimbridge/get_bridge_status`. Call bridge tools by the names in the cheat sheet below; look up only what it doesn't cover.
 5. Set the test mod list with `rimworld/set_mod_enabled` (persist on). Keep Harmony and RimBridgeServer enabled.
    - Then `games_stop`, `games_start`, `games_connect`.
@@ -68,6 +69,7 @@ Every reply stays in your context and is sent again with each later request, so 
 | Read recent errors | `rimbridge/list_logs` with `minimumLevel: "warning"` |
 
 - Another tool: `games_tool_names` with a `query` and `brief: true`, never the full list. Then one `games_tool_detail` with `tools: [...]` for every schema you need. Don't look the same tool up twice.
+- Several calls in a row without a decision between them (set up, spawn, read back): one `rimbridge/run_script`, not one call each. Read `rimbridge/get_script_reference` once before the first.
 - Restart only for a changed mod list, DLL or Def, or when a test step needs it. Otherwise keep the game running between steps.
 
 ## Skills
