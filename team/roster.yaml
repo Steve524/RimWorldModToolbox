@@ -6,6 +6,7 @@
 # effort:    a value that provider offers (the workflow maps it to the provider's own option name)
 # instances: how many copies run. builder = lanes (max one C# lane). reviewer = independent votes. qa is always 1.
 # inherit:   use the main thread's value.
+# qa:        1 per game folder. A second QA at the same time needs its own test copy (game_copy.py).
 #
 # Example: systems-balance: { provider: muse, model: muse-wonder-full-1.0, effort: high, instances: 1 }
 

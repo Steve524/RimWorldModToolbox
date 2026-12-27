@@ -3,6 +3,9 @@
 /sources/
 /backups/
 /local.json
+
+# Test copies of the game (team/game_copy.py), over 1 GB each
+/game-copies/
 __pycache__/
 .pytest_cache/
 .hypothesis/

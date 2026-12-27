@@ -44,7 +44,7 @@ The skill that started you lists the real paths for this machine. Use them where
    - Bug fix: the red loop replaces the design part. The spec is short: "Cause: X (loop: `<command>`). Fix: Y in files Z", lanes, and test steps, with the red loop going green as step 1.
    - New mod, after yes: copy the contents of `TOOLBOX\templates\rimworld-mod` into the mod folder, skipping files that already exist (the kit's). From TOOLBOX: copy it to `MODS\<spec name>`, run `python TOOLBOX\kit.py <spec name>`, then baseline it as in step 1.
 6. **Build.**
-   - The game must be closed (`games_status`). If it is running, ask the user to close it.
+   - The game that loads this folder must be closed (`games_status`). If it is running, ask the user to close it. A game that runs from a test copy (step 8) doesn't count.
    - Lanes: disjoint globs. At most one C# lane, owning `Source/**`, `*.csproj`, `**/Assemblies/**`. Lane 1 also owns `About/**`, `LoadFolders.xml`, and the mod's `AGENTS.md`. XML lanes run in parallel. A specialist given a lane is a lane owner, under the Builder rules. Every `Wiring` row's Def file must fall in some lane.
    - Bug fix: the lane that owns each tagged file removes every `[DBG-<slug>]` line.
    - When every lane replies DONE: run `SNAP -Mod <mod> -Forge RUN\producer\forge-r<n>-<try> -Version <v>`, then `rw_validate` on it with the index. Use a new `<try>` number each time. Errors go back to the lane that owns the file.
@@ -63,6 +63,9 @@ The skill that started you lists the real paths for this machine. Use them where
    - Done when every reviewer APPROVEs a candidate that matches `hashes.txt`.
 8. **QA gate.**
    - First run `SNAP -Mod <mod> -Check RUN\hashes.txt`. Fail: back to 7.
+   - The live MODS folder is for the user and the final look. If it is busy and the mod is a git repo with this candidate committed, don't wait: `python TOOLBOX\team\game_copy.py <name> --mod <Mod> --ref <commit> --mods <the test mods>` makes a test copy of the game. Give QA its name.
+   - One QA per copy, at most two games at once. Speed tests and real mouse clicks wait until the other game is closed.
+   - Run `game_copy.py <name>` again after a game update, or when a mod in the copy changed. `--check` tells you.
    - QA runs the spec's test steps (see `qa.md`) and ends with `games_stop` plus restores.
    - QA red: add a ledger item, go back to 6.
    - Done when the test gate is green and `-Check` still passes afterwards.

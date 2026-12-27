@@ -39,11 +39,27 @@ Each role file lists its owned files, the exact MCP tools it may call, the skill
 ## Rules that make it repeatable
 
 - **One writer per file.** Builders get disjoint globs. At most one C# lane.
-- **One game driver.** Only QA touches the live game.
+- **One driver per game.** Only QA touches a live game. A second QA needs its own test copy of the game, and two games at once is the limit.
 - **Evidence, not claims.** Every fact cites a tool call. Every gate links its evidence.
 - **Independent review.** Fresh reviewer each round, never the builder.
 - **Frozen candidate.** Review and QA test the same file hashes. Any change after review goes back to review.
 - **Your data is safe.** Player-data writes need your consent, and QA restores your mod list and saves afterwards. Nothing is deleted: old files move to `backups\`.
+
+## Two live tests at once
+
+A test copy is a second full game folder with its own mods, profile and saves. Yours stays free for playing and for the final look.
+
+```
+python team\game_copy.py second --mod MyMod --ref my-branch --mods Harmony RimBridgeServer 1234567890
+python team\game_copy.py second            refresh it after a game update or a mod change
+python team\game_copy.py second --check    what is wrong with it, if anything
+```
+
+- `--mods` takes folder names from `Mods` and Workshop numbers, in load order. Dependencies are not added for you.
+- The mod under test must be a git repo. If its DLL isn't committed, build it inside the copy.
+- Mods are real copies, never links. Don't edit them there: a refresh overwrites them. It stops if the mod under test has uncommitted changes.
+- Speed tests and real mouse clicks still need the PC alone.
+- Nothing is ever deleted. To drop a copy, close its game, remove its folder in `game-copies\` and its entry in GABS's `config.json`, then run `git worktree prune` in the mod.
 
 ## Files
 
@@ -55,5 +71,7 @@ Each role file lists its owned files, the exact MCP tools it may call, the skill
 | `team\roster.yaml` | Who runs each role |
 | `team\roles\` | One file per role |
 | `team\snapshot.py` | Baseline copy, hashes, change check, flat Forge workspace (`snapshot.ps1` wraps it) |
+| `team\game_copy.py` | Makes, refreshes and checks a test copy of the game, so two live tests can run at once |
+| `game-copies\` | Those copies (not in git, over 1 GB each) |
 | `knowledge\` | Shared, version-scoped vanilla RimWorld notes checked before decompiling |
 | `team\runs\` | One folder per task (spec, ledger, baselines, delegate scratch) |
