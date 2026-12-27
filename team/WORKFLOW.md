@@ -31,6 +31,7 @@ The skill that started you lists the real paths for this machine. Use them where
    - Validate each role's optional `options` against its model's capabilities. On every `delegate_task`, pass them in `target.options` alongside the mapped effort option.
    - Errors: a role file in `roles\` (other than producer) with no roster line, a roster line with no role file, or `qa` instances not 1. More builders than lanes: use fewer and say so.
    - Done when every role resolves. If one can't, stop and tell the user exactly which. Never substitute.
+   - A delegate that stops on a usage limit (429, quota, credits): write the reset time in the ledger and start nothing on that provider before it. Ask the user once whether another model may take the role until then, and carry on with work that doesn't need it. Their yes holds for the rest of the run.
    - Record resolved ids and options in the ledger.
 4. **Recon.**
    - Librarian(s) in parallel, split by question area, plus **every triggered specialist**, drafting its part of the spec. One order to keep: when both run, Content & Quest writes the Def sheet first, then Systems & Balance balance-checks it. Done when every claim in `RUN\refs.md` has tool evidence.
