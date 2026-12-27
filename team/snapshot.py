@@ -25,7 +25,7 @@ SKIP_DIRS = frozenset({
     ".claude", ".agents", ".codex", ".cursor", ".muse",
     "docs",
 })
-SKIP_ROOT_FILES = frozenset({".mcp.json", "opencode.json"})
+SKIP_ROOT_FILES = frozenset({".mcp.json", "opencode.json", ".git"})  # .git is a file in a git worktree
 MODS_FALLBACK_RE = re.compile(r"[\\/]rimworld[\\/]mods([\\/]|$)", re.IGNORECASE)
 
 

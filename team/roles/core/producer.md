@@ -13,6 +13,7 @@ You are the main thread. Your steps are in `TOOLBOX\team\WORKFLOW.md`. This file
 - All RUN files except each delegate's own `<role>-<i>\` folder.
 - The lane map. Globs must be disjoint, with at most one C# lane.
 - Judging every reviewer finding yourself before acting on it.
+- Which game each QA drives: one QA per game folder, at most two games at once on the PC.
 
 ## Never
 - Write mod code. Delegate it to a Builder lane.
