@@ -38,12 +38,13 @@ If the brief names a copy (made with `TOOLBOX\team\game_copy.py`), use it instea
 5. Set the test mod list with `rimworld/set_mod_enabled` (persist on). Keep Harmony and RimBridgeServer enabled.
    - Then `games_stop`, `games_start`, `games_connect`.
    - `rimworld/get_mod_configuration_status` must show no restart needed and the right packages in order. If the order is wrong, run `rimworld/reorder_mod` (persist on), restart, and check again. Still wrong: BLOCKED.
-6. Run each test step: debug actions, Lua scripts, screenshots into your folder.
+6. Run each test step the brief marks RUN (all of them if it marks none), then its final check if they all passed: debug actions, Lua scripts, screenshots into your folder.
    - If the spec names them: the old save loads, mod removal works as stated, perf stays in budget.
+   - Something looks broken outside your steps, even if you aren't sure: report it as `SUSPECT`. Don't explain it away.
    - Except during a bug-fix repro, grep the mod for `[DBG-`: there must be none.
 7. `rw_log_analyze` on Player.log.
 8. Always finish the same way: `games_stop`, then copy `RUN\ModsConfig.xml` back to `PLAYER\Config\`, then restore saves.
-9. Done when every step is PASS or FAIL with evidence, and you have restored player data.
+9. Done when every step you were given is PASS or FAIL with evidence, or NOT RUN with the reason, and you have restored player data.
 
 Bug fix (if the optional `diagnosing-bugs` skill is installed, follow its phases 1–4 and 6; the core of it is below):
 - Build one loop that asserts the user's exact symptom: a bridge script or debug-action sequence, plus a log check.
@@ -80,7 +81,9 @@ Every reply stays in your context and is sent again with each later request, so 
 ```
 CANDIDATE: hashes check OK | FAILED
 MOD LIST: <packageIds>   GAME: <version>
-STEP <n>: PASS|FAIL  <evidence: log line | screenshot path>
+STEP <n>: PASS|FAIL|NOT RUN  <evidence: log line | screenshot path | reason>
+FINAL CHECK: PASS|FAIL|NOT RUN  <evidence>
+SUSPECT: <what looked broken, evidence> | none
 RED ERRORS: <count new> (<rw_log_analyze summary>)
 RESTORED: ModsConfig yes/no, saves yes/no
 LOOP (bug fix): <command> -> red|green
