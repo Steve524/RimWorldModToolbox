@@ -312,6 +312,10 @@ def trust(target: Path) -> tuple[list[str], list[str]]:
 
 # ---------- doctor ----------
 
+RG_HINT = "Recommended: agents search mods several times faster with it. " + (
+    "winget install BurntSushi.ripgrep.MSVC, then restart your harness." if WINDOWS else "Install the ripgrep package.")
+
+
 def doctor() -> int:
     bad = 0
 
@@ -329,6 +333,7 @@ def doctor() -> int:
     line(True if WINDOWS else None, "Windows", "Not Windows: code-only. Live-game checks below are optional.")
     line(sys.version_info >= (3, 11), f"Python {sys.version.split()[0]} (3.11+)", "Install Python 3.11 or newer.")
     line(bool(shutil.which("git")), "git on PATH", "Install Git for Windows.")
+    line(True if shutil.which("rg") else None, "ripgrep (rg) on PATH", RG_HINT)
     v = Path(PATHS["GAME"]) / "Version.txt"
     line(v.is_file(), f"RimWorld found: {v.read_text().strip() if v.is_file() else '-'}", "Wrong Mods folder? Use --mods.", live=True)
     line(Path(PATHS["PLAYER"]).is_dir(), "RimWorld player-data folder", "Start RimWorld once so it creates it.", live=True)
@@ -412,6 +417,8 @@ def main() -> None:
     files = kit_files()
     if not any(k.endswith("rimworld-forge/SKILL.md") for k in files):
         print("Note: RimWorldForge not found in mcp\\RimWorldForge, so the rimworld-forge skill was skipped. Run --doctor.")
+    if not shutil.which("rg"):
+        print(f"Note: ripgrep (rg) is not on PATH. {RG_HINT}")
     for t in dict.fromkeys(targets):
         if not t.is_dir():
             raise SystemExit(f"No such folder: {t}")
