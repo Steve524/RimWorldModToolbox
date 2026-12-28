@@ -28,11 +28,17 @@ SNAP    = python <TOOLBOX>\team\snapshot.py
 - <GAME> and <PLAYER> are read-only, unless this brief names a write.
 - Inside Mods, write only the mod folder named here. Never add other folders there.
 - Forge tools always get an explicit `workspace` inside your own run folder. Never run `rw_build` or `rwforge stage`.
+- Waiting: start a job longer than about a minute in the background, do other work, and let your harness tell you it ended. No fixed `sleep` before reading its output. If nothing can tell you, loop on the job's own finish line, check every 1-2 s, and stop with an error if the process is gone or a time limit passes.
 - Never delete. Move old files to <TOOLBOX>\backups.
 - <Only if Multiplayer matters for this mod:> game-state changes go through [SyncMethod] / MP.RegisterSync*. Randomness uses Verse.Rand, never System.Random.
 - Only QA touches gabs beyond games_status.
 - The PC is shared with live games and other agents. Run one heavy job at a time (test suite, build, simulation, image batch), with at most 2 worker processes in your own scripts, and at low priority: in PowerShell, `(Get-Process -Id $PID).PriorityClass = 'BelowNormal'` before the command (not `cmd /c start /belownormal`: it hides a failed exit code). Look for the repo's own test runner before you write one.
 - <Only while a speed test runs:> start no heavy job until the Producer says it is over.
+
+== Searching files ==
+- Search with your harness's own search tool or `rg` (ripgrep), not `grep -r` or `Select-String` over a tree. `rg` skips hidden and git-ignored files: add `-uu` to search everything, as `grep -r` does.
+- Name the narrowest folder and file type (`-g '*.cs'`). Never search or list all of MODS, <TOOLBOX>\team\runs, game-copies or backups when one mod or one run will do.
+- Size of a big folder: `robocopy <dir> C:\__none__ /L /E /XJ /NFL /NDL /NJH /BYTES /R:0 /W:0` from PowerShell. `/L` only lists: it copies nothing, and exit code 1 is normal. Not `du`: it can take many minutes here.
 
 == Decompiler discipline (if your role uses decompiler) ==
 1. Check <RUN>\refs.md and <TOOLBOX>\knowledge\<major.minor>\ before calling decompiler.

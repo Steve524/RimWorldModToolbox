@@ -8,7 +8,9 @@ Covers:
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import shutil
 import subprocess
 import sys
@@ -17,6 +19,8 @@ from pathlib import Path
 
 import pytest
 from hypothesis import given, settings, strategies as st
+
+from team import snapshot
 
 TOOLBOX = Path(__file__).resolve().parent.parent
 SNAP_PY = str(TOOLBOX / "team" / "snapshot.py")
@@ -29,6 +33,19 @@ def run_snap(*args: str) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
     )
+
+
+def call_snap(*args: str) -> subprocess.CompletedProcess[str]:
+    """run_snap without a new Python process per call, for the property test's 120 calls."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            code = snapshot.main(list(args))
+        except SystemExit as exc:  # as Python itself does: a message goes to stderr and exits 1
+            code = exc.code if isinstance(exc.code, int) else 1
+            if isinstance(exc.code, str):
+                print(exc.code, file=sys.stderr)
+    return subprocess.CompletedProcess(args, code, out.getvalue(), err.getvalue())
 
 
 # ---------- Bug 7c98910 + Copy/Hashes/Check round-trip ----------
@@ -91,7 +108,7 @@ def test_prop_snapshot_skip_copy_hash_check(
 
         # 1. -Hashes
         hfile = tmp_p / "hashes.txt"
-        r = run_snap("-Mod", str(mod), "-Hashes", str(hfile))
+        r = call_snap("-Mod", str(mod), "-Hashes", str(hfile))
         assert r.returncode == 0, r.stderr + r.stdout
 
         expected_lines = sorted(
@@ -102,7 +119,7 @@ def test_prop_snapshot_skip_copy_hash_check(
         assert actual_lines == expected_lines
 
         # 2. -Check passes immediately
-        r = run_snap("-Mod", str(mod), "-Check", str(hfile))
+        r = call_snap("-Mod", str(mod), "-Check", str(hfile))
         assert r.returncode == 0, r.stderr + r.stdout
         assert f"CHECK OK: {len(kept_files)} files match" in r.stdout
 
@@ -110,12 +127,12 @@ def test_prop_snapshot_skip_copy_hash_check(
         (mod / "docs" / "mutated.txt").parent.mkdir(parents=True, exist_ok=True)
         (mod / "docs" / "mutated.txt").write_bytes(b"ignored")
         (mod / ".mcp.json").write_bytes(b"ignored")
-        r = run_snap("-Mod", str(mod), "-Check", str(hfile))
+        r = call_snap("-Mod", str(mod), "-Check", str(hfile))
         assert r.returncode == 0, r.stderr + r.stdout
 
         # 4. -Copy produces exact set of kept files with identical bytes
         copy_dir = tmp_p / "copy"
-        r = run_snap("-Mod", str(mod), "-Copy", str(copy_dir))
+        r = call_snap("-Mod", str(mod), "-Copy", str(copy_dir))
         assert r.returncode == 0, r.stderr + r.stdout
         copied_rels = {
             p.relative_to(copy_dir).as_posix()
@@ -127,13 +144,13 @@ def test_prop_snapshot_skip_copy_hash_check(
             assert (copy_dir / rel).read_bytes() == data
 
         # 5. -Copy refuses non-empty destination
-        r = run_snap("-Mod", str(mod), "-Copy", str(copy_dir))
+        r = call_snap("-Mod", str(mod), "-Copy", str(copy_dir))
         assert r.returncode != 0
 
         # 6. Mutating a kept file fails -Check
         first_rel = next(iter(kept_files))
         (mod / first_rel).write_bytes(kept_files[first_rel] + b"X")
-        r = run_snap("-Mod", str(mod), "-Check", str(hfile))
+        r = call_snap("-Mod", str(mod), "-Check", str(hfile))
         assert r.returncode == 1
         assert "changed" in r.stdout
 
