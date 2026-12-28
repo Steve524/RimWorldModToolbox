@@ -329,6 +329,7 @@ def doctor() -> int:
     line(True if WINDOWS else None, "Windows", "Not Windows: code-only. Live-game checks below are optional.")
     line(sys.version_info >= (3, 11), f"Python {sys.version.split()[0]} (3.11+)", "Install Python 3.11 or newer.")
     line(bool(shutil.which("git")), "git on PATH", "Install Git for Windows.")
+    line(True if shutil.which("rg") else None, "ripgrep (rg) on PATH", "Optional: much faster file search. winget install BurntSushi.ripgrep.MSVC")
     v = Path(PATHS["GAME"]) / "Version.txt"
     line(v.is_file(), f"RimWorld found: {v.read_text().strip() if v.is_file() else '-'}", "Wrong Mods folder? Use --mods.", live=True)
     line(Path(PATHS["PLAYER"]).is_dir(), "RimWorld player-data folder", "Start RimWorld once so it creates it.", live=True)

@@ -9,6 +9,7 @@ These steps are for Windows with a Steam install. To only write and check code o
 | RimWorld (Steam) | The game the team builds for | Steam. 1.7 is on the `unstable` beta branch; 1.6 is the main branch. |
 | Python 3.11+ | Runs `kit.py` and RimWorldForge | python.org |
 | Git | Clones, diffs, git excludes | git-scm.com |
+| ripgrep (optional) | Searches mods several times faster than `grep -r` | `winget install BurntSushi.ripgrep.MSVC` |
 | .NET 10 runtime | Runs DecompilerServer | dotnet.microsoft.com |
 | .NET SDK | Only to build C# mods (`dotnet build`) | dotnet.microsoft.com |
 | At least one AI harness | Runs the team | [T3 Code](https://github.com/pingdotgg/t3code) (recommended: it can run each role on a different provider), Claude Code, Codex, OpenCode, Antigravity, Cursor, Muse Code |

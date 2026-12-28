@@ -32,6 +32,11 @@ SNAP    = python <TOOLBOX>\team\snapshot.py
 - <Only if Multiplayer matters for this mod:> game-state changes go through [SyncMethod] / MP.RegisterSync*. Randomness uses Verse.Rand, never System.Random.
 - Only QA touches gabs beyond games_status.
 
+== Searching files ==
+- Search with your harness's own search tool or `rg` (ripgrep), not `grep -r` or `Select-String` over a tree. `rg` skips hidden and git-ignored files: add `-uu` to search everything, as `grep -r` does.
+- Name the narrowest folder and file type (`-g '*.cs'`). Never search or list all of MODS, <TOOLBOX>\team\runs, game-copies or backups when one mod or one run will do.
+- Size of a big folder: `robocopy <dir> C:\__none__ /L /E /XJ /NFL /NDL /NJH /BYTES /R:0 /W:0` from PowerShell. `/L` only lists: it copies nothing, and exit code 1 is normal. Not `du`: it can take many minutes here.
+
 == Decompiler discipline (if your role uses decompiler) ==
 1. Check <RUN>\refs.md and <TOOLBOX>\knowledge\<major.minor>\ before calling decompiler.
 2. Narrow first: `search_types` / `search_members` / `search_symbols` with filters and small `limit` (10–20), or `get_members_of_type` (`mode: "ids"` or `"signatures"`).
