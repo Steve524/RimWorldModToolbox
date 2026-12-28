@@ -141,7 +141,8 @@ def files(root: Path, skip=frozenset(), follow: bool = True) -> dict[str, tuple[
                 if link and not follow:
                     raise SystemExit(f"Refused: {e.path} is a link. A copy holds real files only")
                 if e.is_dir():
-                    here = os.path.realpath(e.path)
+                    # The real path. Asking Windows is slow, and only a link can lead somewhere else.
+                    here = os.path.realpath(e.path) if link else os.path.join(above[-1], e.name)
                     if here in above:
                         raise SystemExit(f"Can't copy {e.path}: the link points back to its own parent")
                     go(e.path, f"{rel}{e.name}/", (*above, here))
