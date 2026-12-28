@@ -31,6 +31,8 @@ SNAP    = python <TOOLBOX>\team\snapshot.py
 - Never delete. Move old files to <TOOLBOX>\backups.
 - <Only if Multiplayer matters for this mod:> game-state changes go through [SyncMethod] / MP.RegisterSync*. Randomness uses Verse.Rand, never System.Random.
 - Only QA touches gabs beyond games_status.
+- The PC is shared with live games and other agents. Run one heavy job at a time (test suite, build, simulation, image batch), with at most 2 worker processes in your own scripts, and at low priority: in PowerShell, `(Get-Process -Id $PID).PriorityClass = 'BelowNormal'` before the command (not `cmd /c start /belownormal`: it hides a failed exit code). Look for the repo's own test runner before you write one.
+- <Only while a speed test runs:> start no heavy job until the Producer says it is over.
 
 == Decompiler discipline (if your role uses decompiler) ==
 1. Check <RUN>\refs.md and <TOOLBOX>\knowledge\<major.minor>\ before calling decompiler.
