@@ -251,6 +251,33 @@ def test_a_link_that_loops_stops(w):
         w.make()
 
 
+@pytest.mark.parametrize("link, target, stops_at", [
+    ("mod/a/b/back", "mod/a", "a/b/back"),              # to a folder above it, when the mod itself is reached through a link
+    ("shared/x/back", "shared/x", "out/x/back"),        # inside a linked folder
+    ("mod/up", ".", "up/mod"),                          # past the mod's root: an ordinary folder closes the loop
+])
+def test_a_loop_stops_at_the_first_folder_seen_twice(tmp_path, link, target, stops_at):
+    (tmp_path / "mod" / "a" / "b").mkdir(parents=True)
+    (tmp_path / "shared" / "x").mkdir(parents=True)
+    junction(tmp_path / "mod" / "out", tmp_path / "shared")
+    junction(tmp_path / link, tmp_path / target)
+    junction(tmp_path / "via", tmp_path / "mod")
+    with pytest.raises(SystemExit) as stop:
+        gc.files(tmp_path / "via")
+    assert str(stop.value).startswith(f"Can't copy {gc.deep(tmp_path / 'via' / stops_at)}: the link points back")
+
+
+def test_only_links_are_looked_up(tmp_path, monkeypatch):
+    """One slow lookup per folder was most of the time of a --check."""
+    write(tmp_path / "mod" / "a" / "b" / "c.txt", "c")
+    write(tmp_path / "shared" / "d" / "e.txt", "e")
+    junction(tmp_path / "mod" / "out", tmp_path / "shared")
+    looked, realpath = [], os.path.realpath
+    monkeypatch.setattr(gc.os.path, "realpath", lambda p: (looked.append(Path(p).name), realpath(p))[1])
+    assert set(gc.files(tmp_path / "mod")) == {"a/b/c.txt", "out/d/e.txt"}
+    assert looked == ["mod", "out"]
+
+
 @pytest.mark.parametrize("inside", ["Harmony", "Harmony/old", "MyMod", ""])
 def test_never_writes_through_a_link_in_the_copy(w, inside):
     w.make()
