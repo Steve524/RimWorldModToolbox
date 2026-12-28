@@ -55,5 +55,6 @@ SCORE: <n>/10
 SAFETY FACT: <fact> | proven (how) | unproven
 S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <smallest fix>
 QA STEPS: <game-side proofs, if any>
+RERUN: all | <spec steps this fix can touch, and why> | none   (after a QA fix)
 ```
 Re-review: mark each old id `resolved` or `still open: <reason>`. Then list new ids only.

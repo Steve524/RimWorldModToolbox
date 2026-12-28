@@ -71,11 +71,17 @@ The skill that started you lists the real paths for this machine. Use them where
    - While a game runs, let test suites and mutation runs wait if they can. They make each other slower.
    - Run `game_copy.py <name>` again after a game update, or when a mod in the copy changed. `--check` tells you.
    - QA runs the spec's test steps (see `qa.md`) and ends with `games_stop` plus restores.
-   - QA red: add a ledger item, go back to 6.
-   - Done when the test gate is green and `-Check` still passes afterwards.
+   - QA red or `SUSPECT`: add a ledger item. Red goes back to 6. A `SUSPECT` becomes a RUN step.
+   - After a fix, the brief marks every spec step RUN or KEEP. RUN: each step that isn't PASS yet, each step the fix can touch, and each step the Reviewer lists under `RERUN`. Not sure: RUN.
+   - RUN every step if no Reviewer saw the fix, or if it adds, removes or retargets a Harmony patch, or changes a `PatchOperation`, saved data, a `defName`, load order or a dependency.
+   - End every QA brief with the final check. QA runs it only when no RUN step failed:
+     - the mod's own full test, or the spec's `[core]` steps if it has none;
+     - each KEEP step whose PASS is two or more QA candidates old (candidates QA ran on), unless the full test covers it.
+     - Skip what already passed on this candidate. A green full test on the same hashes, game version and mod list counts: link it. PARTIAL doesn't count.
+   - Done when every RUN step and the final check are PASS on this candidate, no `SUSPECT` is open, and `-Check` still passes afterwards. A step nobody can run: ask the user.
 9. **Human gates, then done.**
    - If Art, Sound or UI/UX ran, ask the user to sign off on style, loudness and feel. Give them the screenshot paths and the sounds to listen to.
-   - Report: gate table, highest evidence tier, files changed, follow-ups, staged knowledge (`RUN\knowledge.md`, if any), resolved models and taskIds.
+   - Report: gate table, steps kept from an older candidate, highest evidence tier, files changed, follow-ups, staged knowledge (`RUN\knowledge.md`, if any), resolved models and taskIds.
    - If the user approves staged knowledge entries, copy them into `TOOLBOX\knowledge\<major.minor>\` and update its `README.md` index.
    - Publish only if the user asks, and from a clean copy (`SNAP -Mod <mod> -Copy <folder>` drops the harness kit).
    - Rollback (only if the user asks): move the mod folder to `TOOLBOX\backups\<Mod>-<date>`, then copy `RUN\base` back. New mod: move it to backups.
@@ -131,7 +137,7 @@ Def sheet: one row per Def (content & quest)
 Wiring: Def file (owner lane) | defName | field | value (art, sound; the owning lane applies these)
 Sound manifest: file | use | length | loudness | provenance (sound)
 Lanes: lane | owner | globs
-Test steps for QA: numbered, each with an expected result
+Test steps for QA: numbered, each with an expected result. Mark 2 to 4 as [core]: the main feature, save and reload, and the old save if one is named
 Old save to load: <name | none>   Removal expectation: <what happens | n/a>   Perf budget: <e.g. +0.5 ms/tick | none>
 Player-data writes: test mod list, saves loaded (backed up)
 Multiplayer / save impact: one line each
@@ -141,5 +147,6 @@ Multiplayer / save impact: one line each
 ```
 ## Gates     gate | state | evidence link
 ## Runs      role | i | provider/model/effort | taskId | round | status
+## Steps     step | PASS on candidate | evidence
 ## Findings  id | round | from | sev | file:line | claim | outcome | evidence
 ```
