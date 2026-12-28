@@ -28,6 +28,7 @@ SNAP    = python <TOOLBOX>\team\snapshot.py
 - <GAME> and <PLAYER> are read-only, unless this brief names a write.
 - Inside Mods, write only the mod folder named here. Never add other folders there.
 - Forge tools always get an explicit `workspace` inside your own run folder. Never run `rw_build` or `rwforge stage`.
+- Waiting: start a job longer than about a minute in the background, do other work, and let your harness tell you it ended. No fixed `sleep` before reading its output. If nothing can tell you, loop on the job's own finish line, check every 1-2 s, and stop with an error if the process is gone or a time limit passes.
 - Never delete. Move old files to <TOOLBOX>\backups.
 - <Only if Multiplayer matters for this mod:> game-state changes go through [SyncMethod] / MP.RegisterSync*. Randomness uses Verse.Rand, never System.Random.
 - Only QA touches gabs beyond games_status.
