@@ -48,13 +48,15 @@ mcp\RimWorldForge\.venv\Scripts\python -m pip install -e mcp\RimWorldForge
 
 It also ships the `rimworld-forge` skill that `kit.py` installs.
 
+Optional, for faster search and indexing: with the Blood compiler installed, run `mcp\RimWorldForge\.venv\Scripts\python mcp\RimWorldForge\scripts\build_native.py`. Without it, everything runs in Python.
+
 ### 3. DecompilerServer (read the game's C#)
 
 Download the latest `win-x64` zip from https://github.com/Steve524/DecompilerServer/releases and extract it to `mcp\DecompilerServer\`, so that `mcp\DecompilerServer\DecompilerServer.exe` exists.
 
 ### 4. GABS (drive the live game)
 
-Download the latest `windows-amd64` zip from https://github.com/Steve524/GABS/releases and extract it to `mcp\GABS\`, so that `mcp\GABS\gabs.exe` exists.
+Download the latest `windows-amd64` zip from https://github.com/Steve524/GABS/releases and extract it to `mcp\GABS\`, so that `mcp\GABS\gabs.exe` exists. Optional, for speed: put `gabs_blood.dll` from the same release next to it.
 
 Then tell GABS about RimWorld (use your own RimWorld path; `--doctor` checks it exists). Either run `mcp\GABS\gabs.exe games add rimworld` and follow the prompts, or put this in `%USERPROFILE%\.gabs\config.json` (fix the path to your install):
 
@@ -138,5 +140,5 @@ Open a mod folder (for example `<RimWorld>\Mods\MyMod`) as the project in your h
 ## Update
 
 - Pull this repo, then `python kit.py --refresh` (updates every mod that has the kit).
-- RimWorldForge: `git -C mcp\RimWorldForge pull`, reinstall with pip, then `kit.py --refresh` (its skill may have changed).
+- RimWorldForge: `git -C mcp\RimWorldForge pull`, reinstall with pip, rebuild the Blood library if you use it, then `kit.py --refresh` (its skill may have changed). Rebuild the Def index with `mcp\RimWorldForge\.venv\Scripts\rwforge index`.
 - DecompilerServer, GABS, RimBridgeServer: replace the folders with the new release from the sources in [Tool sources](#tool-sources).

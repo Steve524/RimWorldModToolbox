@@ -29,8 +29,7 @@ More: [../docs/how-it-works.md](../docs/how-it-works.md).
 ## Known issues
 
 1. RimWorld 1.7 (Waylith engine) is the stable release. Roles trust `rw_doctor` for the installed build.
-2. Parts of RimWorldForge still default to 1.6 (`project-new`, blueprints). Set the version to 1.7 explicitly.
-3. Cursor's project MCP file is written but untested.
-4. Runtime Multiplayer tests need the RimBridgeServer MP companion and a second GABS profile. Without them, MP checks are static.
-5. A Workshop upload ships the whole mod folder, kit included. Publish from a clean copy (`python team\snapshot.py -Mod <mod> -Copy <dest>`).
-6. The first `opencode mcp list` in a new folder may print nothing. Run it again.
+2. Cursor's project MCP file is written but untested.
+3. Runtime Multiplayer tests need the RimBridgeServer MP companion and a second GABS profile. Without them, MP checks are static.
+4. A Workshop upload ships the whole mod folder, kit included. Publish from a clean copy (`python team\snapshot.py -Mod <mod> -Copy <dest>`).
+5. The first `opencode mcp list` in a new folder may print nothing. Run it again.
